@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05030f">
+<title>Sleep Calculator 😴</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:      #05030f;
+  --bg2:     #090618;
+  --card:    #0e0b1e;
+  --card2:   #13102a;
+  --border:  rgba(139,92,246,0.12);
+  --border2: rgba(139,92,246,0.22);
+  --purple:  #8b5cf6;
+  --purple2: #a78bfa;
+  --purple3: #c4b5fd;
+  --indigo:  #6366f1;
+  --blue:    #60a5fa;
+  --cyan:    #22d3ee;
+  --pink:    #f472b6;
+  --yellow:  #fbbf24;
+  --green:   #4ade80;
+  --red:     #f87171;
+  --text:    #f0ecff;
+  --text2:   #7c6faa;
+  --text3:   #3d3560;
+  --shadow:  0 32px 80px rgba(0,0,0,0.7);
+  --r:       24px;
+  --r-sm:    14px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;}
+
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100%;
+  overflow-x:hidden;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 48px);
+}
+
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(99,102,241,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 10% 60%,  rgba(139,92,246,0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 45% 35% at 90% 80%,  rgba(34,211,238,0.07) 0%, transparent 50%);
+  pointer-events:none;z-index:0;
+}
+
+/* Stars */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star{
+  position:absolute;border-radius:50%;
+  background:white;
+  animation:twinkle var(--d,3s) ease-in-out infinite;
+  animation-delay:var(--dl,0s);
+}
+@keyframes twinkle{0%,100%{opacity:var(--o,.3);transform:scale(1);}50%{opacity:1;transform:scale(1.4);}}
+
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;}
+
+/* ── HEADER ── */
+.header{
+  padding:56px 24px 20px;
+  text-align:center;
+}
+
+.moon-wrap{
+  position:relative;
+  width:90px;height:90px;
+  margin:0 auto 20px;
+}
+
+.moon{
+  font-size:64px;
+  display:block;
+  animation:moonFloat 4s ease-in-out infinite;
+  filter:drop-shadow(0 0 24px rgba(139,92,246,0.7)) drop-shadow(0 0 48px rgba(99,102,241,0.4));
+  line-height:1;
+}
+
+@keyframes moonFloat{
+  0%,100%{transform:translateY(0) rotate(-8deg);}
+  50%{transform:translateY(-12px) rotate(8deg);}
+}
+
+.orbit{
+  position:absolute;
+  width:100%;height:100%;
+  top:0;left:0;
+  animation:orbit 8s linear infinite;
+}
+
+@keyframes orbit{to{transform:rotate(360deg);}}
+
+.orbit-dot{
+  position:absolute;top:-4px;left:50%;
+  transform:translateX(-50%);
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--purple2);
+  box-shadow:0 0 12px var(--purple);
+}
+
+.header h1{
+  font-size:32px;font-weight:900;
+  background:linear-gradient(135deg,var(--purple3),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:-0.5px;margin-bottom:8px;
+}
+
+.header p{font-size:14px;color:var(--text2);font-weight:500;line-height:1.5;}
+
+/* ── MODE TABS ── */
+.mode-tabs{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:8px;margin:0 16px 16px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:6px;
+}
+
+.mode-tab{
+  padding:11px;border-radius:10px;border:none;
+  font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:700;
+  cursor:pointer;transition:all 0.25s;
+  color:var(--text2);background:none;
+}
+
+.mode-tab.active{
+  background:linear-gradient(135deg,var(--purple),var(--indigo));
+  color:white;
+  box-shadow:0 4px 20px rgba(139,92,246,0.4);
+}
+
+/* ── CARD ── */
+.section{padding:0 16px;margin-bottom:14px;}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:22px;
+  box-shadow:var(--shadow);
+}
+
+.card-title{
+  font-size:12px;font-weight:800;
+  text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--text2);margin-bottom:18px;
+  display:flex;align-items:center;gap:8px;
+}
+
+.card-title .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--purple);
+  box-shadow:0 0 8px var(--purple);
+}
+
+/* ── TIME PICKER ── */
+.time-picker-wrap{
+  display:flex;align-items:center;justify-content:center;
+  gap:6px;
+}
+
+.time-col{display:flex;flex-direction:column;align-items:center;gap:6px;}
+
+.time-arrow{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--card2);
+  border:1px solid var(--border2);
+  color:var(--purple2);
+  font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.15s;
+  user-select:none;
+}
+
+.time-arrow:active{background:rgba(139,92,246,0.2);transform:scale(0.93);}
+
+.time-display{
+  font-family:'DM Mono',monospace;
+  font-size:52px;font-weight:500;
+  color:var(--text);
+  width:110px;text-align:center;
+  background:var(--card2);
+  border:1.5px solid var(--border2);
+  border-radius:var(--r-sm);
+  padding:12px 8px;
+  line-height:1;
+  transition:border-color 0.2s;
+}
+
+.time-display:focus{outline:none;border-color:var(--purple);}
+
+.time-sep{
+  font-family:'DM Mono',monospace;
+  font-size:44px;font-weight:400;
+  color:var(--text2);
+  padding-bottom:8px;
+  animation:blink 1.5s step-end infinite;
+}
+
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+
+.ampm-toggle{
+  display:flex;flex-direction:column;gap:6px;
+}
+
+.ampm-btn{
+  padding:10px 16px;border-radius:10px;
+  border:1.5px solid var(--border2);
+  background:none;cursor:pointer;
+  font-family:'Outfit',sans-serif;
+  font-size:14px;font-weight:800;
+  color:var(--text2);
+  transition:all 0.2s;
+}
+
+.ampm-btn.active{
+  background:rgba(139,92,246,0.15);
+  border-color:var(--purple);
+  color:var(--purple2);
+  box-shadow:0 0 12px rgba(139,92,246,0.2);
+}
+
+/* ── SLEEP DURATION ── */
+.duration-row{
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+
+.dur-pill{
+  padding:9px 16px;border-radius:100px;
+  border:1.5px solid var(--border2);
+  background:var(--card2);
+  color:var(--text2);
+  font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;
+  white-space:nowrap;
+}
+
+.dur-pill.active{
+  background:rgba(139,92,246,0.15);
+  border-color:var(--purple);
+  color:var(--purple2);
+}
+
+.dur-pill:active{transform:scale(0.95);}
+
+/* ── CALCULATE BTN ── */
+.calc-btn{
+  width:100%;padding:20px;
+  border-radius:var(--r);border:none;
+  background:linear-gradient(135deg,var(--purple),var(--indigo));
+  color:white;
+  font-family:'Outfit',sans-serif;
+  font-size:18px;font-weight:900;
+  cursor:pointer;letter-spacing:0.3px;
+  box-shadow:0 12px 40px rgba(139,92,246,0.45);
+  transition:all 0.15s;
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+
+.calc-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,0.12) 50%,transparent 60%);
+  transform:translateX(-100%);
+  animation:shimmer 2.8s infinite;
+}
+
+@keyframes shimmer{to{transform:translateX(200%);}}
+.calc-btn:active{transform:scale(0.97);box-shadow:0 6px 20px rgba(139,92,246,0.4);}
+
+/* ── RESULTS ── */
+#resultSection{display:none;}
+
+.result-hero{
+  background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(139,92,246,0.08));
+  border:1px solid rgba(139,92,246,0.25);
+  border-radius:var(--r);
+  padding:24px;
+  text-align:center;
+  margin-bottom:14px;
+  animation:popIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes popIn{
+  from{opacity:0;transform:scale(0.9) translateY(16px);}
+  to{opacity:1;transform:scale(1) translateY(0);}
+}
+
+.result-hero .eyebrow{
+  font-size:11px;font-weight:800;
+  text-transform:uppercase;letter-spacing:2px;
+  color:var(--purple2);margin-bottom:8px;
+}
+
+.result-hero .wake-time{
+  font-family:'DM Mono',monospace;
+  font-size:22px;font-weight:500;
+  color:var(--text2);margin-bottom:4px;
+}
+
+.result-hero .wake-time span{color:var(--cyan);}
+
+.result-title{
+  font-size:16px;font-weight:700;
+  color:var(--text2);margin-top:6px;
+}
+
+/* ── SLEEP OPTIONS GRID ── */
+.options-label{
+  font-size:12px;font-weight:800;
+  text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--text2);
+  padding:0 4px;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+
+.options-label .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--purple);
+  box-shadow:0 0 8px var(--purple);
+}
+
+.options-grid{display:flex;flex-direction:column;gap:10px;}
+
+.sleep-option{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:16px 18px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;
+  transition:all 0.2s;
+  animation:slideUp 0.3s ease both;
+  position:relative;overflow:hidden;
+}
+
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(12px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.sleep-option::before{
+  content:'';
+  position:absolute;left:0;top:0;bottom:0;
+  width:3px;
+  border-radius:0 2px 2px 0;
+  background:var(--clr, var(--purple));
+  opacity:0;transition:opacity 0.2s;
+}
+
+.sleep-option:active{
+  border-color:rgba(139,92,246,0.35);
+  transform:scale(0.99);
+}
+
+.sleep-option.best{
+  border-color:rgba(139,92,246,0.35);
+  background:rgba(139,92,246,0.06);
+}
+
+.sleep-option.best::before{opacity:1;}
+
+.opt-icon{
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+
+.opt-info{flex:1;min-width:0;}
+
+.opt-time{
+  font-family:'DM Mono',monospace;
+  font-size:26px;font-weight:500;
+  color:var(--text);line-height:1;
+  margin-bottom:4px;
+}
+
+.opt-meta{font-size:13px;color:var(--text2);font-weight:600;}
+
+.opt-right{text-align:right;flex-shrink:0;}
+
+.opt-cycles{
+  font-size:11px;font-weight:800;
+  text-transform:uppercase;letter-spacing:0.8px;
+  margin-bottom:4px;
+}
+
+.opt-badge{
+  display:inline-block;
+  padding:4px 10px;border-radius:100px;
+  font-size:11px;font-weight:800;
+}
+
+/* ── TIPS ── */
+.tips-grid{display:flex;flex-direction:column;gap:10px;}
+
+.tip-row{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 16px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+}
+
+.tip-icon{font-size:22px;flex-shrink:0;margin-top:1px;}
+
+.tip-text strong{display:block;font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.tip-text p{font-size:13px;color:var(--text2);line-height:1.4;font-weight:500;}
+
+/* ── SLEEP TRACKER BAR ── */
+.sleep-bar-wrap{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:18px;
+  margin-bottom:14px;
+}
+
+.sleep-bar-label{
+  display:flex;justify-content:space-between;
+  font-size:12px;color:var(--text2);font-weight:700;
+  margin-bottom:12px;
+}
+
+.sleep-bar-bg{
+  height:10px;border-radius:5px;
+  background:var(--card2);overflow:hidden;
+  margin-bottom:10px;
+}
+
+.sleep-bar-fill{
+  height:100%;border-radius:5px;
+  background:linear-gradient(90deg,var(--purple),var(--cyan));
+  transition:width 1s cubic-bezier(0.34,1.2,0.64,1);
+  width:0%;
+}
+
+.sleep-stages{
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+
+.stage-dot{
+  display:flex;align-items:center;gap:5px;
+  font-size:11px;color:var(--text2);font-weight:700;
+}
+
+.stage-dot::before{
+  content:'';width:8px;height:8px;border-radius:50%;
+  background:var(--c,var(--purple));
+}
+
+/* ── ALARM BTN ── */
+.alarm-btn{
+  width:100%;padding:16px;
+  border-radius:var(--r-sm);
+  border:1.5px solid var(--border2);
+  background:rgba(139,92,246,0.08);
+  color:var(--purple2);
+  font-family:'Outfit',sans-serif;
+  font-size:15px;font-weight:800;
+  cursor:pointer;transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:14px;
+}
+
+.alarm-btn:active{background:rgba(139,92,246,0.15);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:32px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--card2);
+  border:1px solid var(--border2);
+  border-radius:100px;
+  padding:12px 24px;
+  font-size:14px;font-weight:700;
+  color:var(--text);
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  z-index:999;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar{width:0;}
+</style>
+</head>
+<body>
+
+<!-- STARS -->
+<div class="stars" id="stars"></div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="moon-wrap">
+      <span class="moon">🌙</span>
+      <div class="orbit"><div class="orbit-dot"></div></div>
+    </div>
+    <h1>Sleep Calculator</h1>
+    <p>Tidur di waktu yang tepat = bangun<br>segar & penuh energi ✨</p>
+  </div>
+
+  <!-- MODE TABS -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tabWake" onclick="setMode('wake')">⏰ Jam Bangun</button>
+    <button class="mode-tab" id="tabSleep" onclick="setMode('sleep')">😴 Jam Tidur</button>
+  </div>
+
+  <!-- TIME INPUT -->
+  <div class="section">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span><span id="cardLabel">Saya ingin bangun jam...</span></div>
+
+      <div class="time-picker-wrap">
+        <!-- HOUR -->
+        <div class="time-col">
+          <button class="time-arrow" onclick="changeTime('h',1)">▲</button>
+          <div class="time-display" id="hourDisplay" contenteditable="true"
+               oninput="onHourInput()" onblur="fixHour()">07</div>
+          <button class="time-arrow" onclick="changeTime('h',-1)">▼</button>
+        </div>
+
+        <div class="time-sep">:</div>
+
+        <!-- MINUTE -->
+        <div class="time-col">
+          <button class="time-arrow" onclick="changeTime('m',1)">▲</button>
+          <div class="time-display" id="minDisplay" contenteditable="true"
+               oninput="onMinInput()" onblur="fixMin()">00</div>
+          <button class="time-arrow" onclick="changeTime('m',-1)">▼</button>
+        </div>
+
+        <!-- AM/PM -->
+        <div class="ampm-toggle">
+          <button class="ampm-btn active" id="btnAM" onclick="setAmPm('AM')">AM</button>
+          <button class="ampm-btn" id="btnPM" onclick="setAmPm('PM')">PM</button>
+        </div>
+      </div>
+
+      <!-- Quick presets -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;">
+        <button class="dur-pill" onclick="setPreset(5,0,'AM')">5:00 AM</button>
+        <button class="dur-pill" onclick="setPreset(6,0,'AM')">6:00 AM</button>
+        <button class="dur-pill" onclick="setPreset(6,30,'AM')">6:30 AM</button>
+        <button class="dur-pill" onclick="setPreset(7,0,'AM')">7:00 AM</button>
+        <button class="dur-pill" onclick="setPreset(7,30,'AM')">7:30 AM</button>
+        <button class="dur-pill" onclick="setPreset(8,0,'AM')">8:00 AM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLEEP IN -->
+  <div class="section">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Butuh waktu berapa lama untuk tidur?</div>
+      <div class="duration-row">
+        <button class="dur-pill" data-mins="5" onclick="setFallAsleep(this)">5 mnt</button>
+        <button class="dur-pill active" data-mins="14" onclick="setFallAsleep(this)">14 mnt</button>
+        <button class="dur-pill" data-mins="20" onclick="setFallAsleep(this)">20 mnt</button>
+        <button class="dur-pill" data-mins="30" onclick="setFallAsleep(this)">30 mnt</button>
+        <button class="dur-pill" data-mins="45" onclick="setFallAsleep(this)">45 mnt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALCULATE -->
+  <div class="section">
+    <button class="calc-btn" onclick="calculate()">
+      🌙 Hitung Waktu Tidur
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultSection">
+
+    <!-- Hero -->
+    <div class="section">
+      <div class="result-hero" id="resultHero"></div>
+    </div>
+
+    <!-- Sleep bar -->
+    <div class="section">
+      <div class="sleep-bar-wrap">
+        <div class="sleep-bar-label">
+          <span>Kualitas Tidur Optimal</span>
+          <span id="barPct">0%</span>
+        </div>
+        <div class="sleep-bar-bg">
+          <div class="sleep-bar-fill" id="sleepBar"></div>
+        </div>
+        <div class="sleep-stages">
+          <div class="stage-dot" style="--c:#8b5cf6">Light Sleep</div>
+          <div class="stage-dot" style="--c:#6366f1">Deep Sleep</div>
+          <div class="stage-dot" style="--c:#22d3ee">REM Sleep</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div class="section">
+      <div class="options-label"><span class="dot"></span>Pilihan Jam Tidur</div>
+      <div class="options-grid" id="optionsGrid"></div>
+    </div>
+
+    <!-- Alarm button -->
+    <div class="section">
+      <button class="alarm-btn" id="alarmBtn" onclick="setAlarm()">
+        ⏰ Pasang Alarm untuk Waktu Ini
+      </button>
+    </div>
+
+    <!-- Tips -->
+    <div class="section">
+      <div class="options-label" style="margin-bottom:10px;"><span class="dot"></span>Tips Tidur Berkualitas</div>
+      <div class="tips-grid">
+        <div class="tip-row">
+          <div class="tip-icon">📵</div>
+          <div class="tip-text">
+            <strong>Jauhkan HP 30 Menit Sebelum Tidur</strong>
+            <p>Cahaya biru layar menekan produksi melatonin. Ganti dengan baca buku atau stretching ringan.</p>
+          </div>
+        </div>
+        <div class="tip-row">
+          <div class="tip-icon">🌡️</div>
+          <div class="tip-text">
+            <strong>Suhu Kamar 18–22°C</strong>
+            <p>Suhu dingin membantu tubuh masuk ke fase tidur lebih cepat dan meningkatkan deep sleep.</p>
+          </div>
+        </div>
+        <div class="tip-row">
+          <div class="tip-icon">⏰</div>
+          <div class="tip-text">
+            <strong>Jadwal Konsisten Setiap Hari</strong>
+            <p>Tidur dan bangun di jam sama — termasuk akhir pekan — mengatur ritme sirkadian tubuh.</p>
+          </div>
+        </div>
+        <div class="tip-row">
+          <div class="tip-icon">☕</div>
+          <div class="tip-text">
+            <strong>Stop Kafein Setelah Jam 2 Siang</strong>
+            <p>Kafein bertahan 6–8 jam dalam tubuh. Kopi jam 3 sore = gangguan tidur jam 9 malam.</p>
+          </div>
+        </div>
+        <div class="tip-row">
+          <div class="tip-icon">🌙</div>
+          <div class="tip-text">
+            <strong>Siklus Tidur = 90 Menit</strong>
+            <p>Satu siklus lengkap (light → deep → REM) butuh ~90 menit. Bangun di akhir siklus = segar!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STARS ───
+(function(){
+  const wrap = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const size = Math.random()*2+1;
+    s.style.cssText=`
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      --o:${Math.random()*0.5+0.1};
+      --d:${Math.random()*4+2}s;
+      --dl:${Math.random()*4}s;
+    `;
+    wrap.appendChild(s);
+  }
+})();
+
+// ─── STATE ───
+let mode        = 'wake'; // 'wake' | 'sleep'
+let hours       = 7;
+let minutes     = 0;
+let ampm        = 'AM';
+let fallAsleep  = 14; // minutes to fall asleep
+let selectedOpt = null;
+
+// ─── MODE ───
+function setMode(m) {
+  mode = m;
+  document.getElementById('tabWake').classList.toggle('active', m==='wake');
+  document.getElementById('tabSleep').classList.toggle('active', m==='sleep');
+  document.getElementById('cardLabel').textContent =
+    m==='wake' ? 'Saya ingin bangun jam...' : 'Saya ingin tidur jam...';
+  document.getElementById('resultSection').style.display='none';
+}
+
+// ─── TIME CONTROLS ───
+function changeTime(type, delta) {
+  if(type==='h') {
+    hours = ((hours - 1 + delta + 12) % 12) + 1;
+    document.getElementById('hourDisplay').textContent = pad(hours);
+  } else {
+    minutes = (minutes + delta * 5 + 60) % 60;
+    document.getElementById('minDisplay').textContent = pad(minutes);
+  }
+}
+
+function setAmPm(v) {
+  ampm = v;
+  document.getElementById('btnAM').classList.toggle('active', v==='AM');
+  document.getElementById('btnPM').classList.toggle('active', v==='PM');
+}
+
+function setPreset(h, m, ap) {
+  hours   = h; minutes = m; ampm = ap;
+  document.getElementById('hourDisplay').textContent = pad(h);
+  document.getElementById('minDisplay').textContent  = pad(m);
+  setAmPm(ap);
+}
+
+function setFallAsleep(btn) {
+  fallAsleep = parseInt(btn.dataset.mins);
+  document.querySelectorAll('.dur-pill[data-mins]').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function onHourInput() {
+  const v = parseInt(this.textContent||'1');
+  if(!isNaN(v)) hours = Math.max(1, Math.min(12, v));
+}
+function fixHour() {
+  hours = Math.max(1,Math.min(12,parseInt(document.getElementById('hourDisplay').textContent)||7));
+  document.getElementById('hourDisplay').textContent = pad(hours);
+}
+function onMinInput() {
+  const v = parseInt(this.textContent||'0');
+  if(!isNaN(v)) minutes = Math.max(0,Math.min(59,v));
+}
+function fixMin() {
+  minutes = Math.max(0,Math.min(59,parseInt(document.getElementById('minDisplay').textContent)||0));
+  document.getElementById('minDisplay').textContent = pad(minutes);
+}
+
+// ─── CALCULATE ───
+function calculate() {
+  // Convert to 24h minutes from midnight
+  let h24 = hours % 12 + (ampm==='PM' ? 12 : 0);
+  let totalMins = h24 * 60 + minutes;
+
+  const options = [];
+
+  if(mode === 'wake') {
+    // Work BACKWARDS from wake time
+    // Subtract fall-asleep time + N * 90 min cycles
+    const cycles = [6,5,4,3,2];
+    cycles.forEach(c => {
+      let bedMins = totalMins - fallAsleep - c * 90;
+      if(bedMins < 0) bedMins += 1440;
+      options.push({ bedMins, cycles: c, type: 'bed' });
+    });
+  } else {
+    // Work FORWARDS from sleep time
+    const cycles = [6,5,4,3];
+    const sleepStart = totalMins + fallAsleep;
+    cycles.forEach(c => {
+      let wakeMins = sleepStart + c * 90;
+      if(wakeMins >= 1440) wakeMins -= 1440;
+      options.push({ wakeMins, cycles: c, type: 'wake' });
+    });
+  }
+
+  renderResults(totalMins, options);
+}
+
+function renderResults(inputMins, options) {
+  const sec = document.getElementById('resultSection');
+  sec.style.display = 'block';
+
+  // Hero
+  const inputFmt = fmtMins(inputMins);
+  const heroEl = document.getElementById('resultHero');
+  heroEl.innerHTML = `
+    <div class="eyebrow">${mode==='wake' ? '⏰ Jam Bangun' : '😴 Jam Tidur'}</div>
+    <div class="wake-time"><span>${inputFmt.time}</span> ${inputFmt.ampm}</div>
+    <div class="result-title">${mode==='wake'
+      ? 'Tidur di salah satu waktu berikut ↓'
+      : 'Bangun di salah satu waktu berikut ↓'
+    }</div>
+  `;
+
+  // Sleep quality bar (based on 6-cycle recommendation)
+  setTimeout(()=>{
+    document.getElementById('sleepBar').style.width = '82%';
+    document.getElementById('barPct').textContent = '82%';
+  }, 400);
+
+  // Options grid
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  selectedOpt = null;
+
+  const configs = [
+    { cycles:6, label:'Ideal 😴', clr:'#8b5cf6', bg:'rgba(139,92,246,0.12)', hours:'9 jam',   quality:'Sangat Optimal', badge:'bg-green', isBest:true },
+    { cycles:5, label:'Bagus ✨',  clr:'#6366f1', bg:'rgba(99,102,241,0.10)', hours:'7.5 jam', quality:'Optimal',       badge:'bg-blue',  isBest:true },
+    { cycles:4, label:'Cukup 😌', clr:'#60a5fa', bg:'rgba(96,165,250,0.09)', hours:'6 jam',   quality:'Cukup',         badge:'bg-blue',  isBest:false},
+    { cycles:3, label:'Kurang 😪',clr:'#f87171', bg:'rgba(248,113,113,0.08)','hours':'4.5 jam',quality:'Kurang',        badge:'bg-red',   isBest:false},
+    { cycles:2, label:'Darurat ⚠️',clr:'#fbbf24',bg:'rgba(251,191,36,0.08)', hours:'3 jam',   quality:'Darurat',       badge:'bg-yellow',isBest:false},
+  ];
+
+  const badgeStyles = {
+    'bg-green':  'background:rgba(74,222,128,0.15);color:#4ade80;',
+    'bg-blue':   'background:rgba(96,165,250,0.15);color:#60a5fa;',
+    'bg-red':    'background:rgba(248,113,113,0.15);color:#f87171;',
+    'bg-yellow': 'background:rgba(251,191,36,0.15);color:#fbbf24;',
+  };
+
+  options.forEach((opt, i) => {
+    const cfg = configs.find(c=>c.cycles===opt.cycles) || configs[3];
+    const minsVal = mode==='wake' ? opt.bedMins : opt.wakeMins;
+    const fmt = fmtMins(minsVal);
+    const isBest = cfg.cycles >= 5;
+    const delay = i * 0.07;
+
+    const div = document.createElement('div');
+    div.className = 'sleep-option' + (isBest?' best':'');
+    div.style.cssText = `--clr:${cfg.clr};animation-delay:${delay}s;`;
+    div.onclick = () => selectOption(div, fmt, cfg);
+
+    div.innerHTML = `
+      <div class="opt-icon" style="background:${cfg.bg}">
+        ${mode==='wake' ? '🛌' : '⏰'}
+      </div>
+      <div class="opt-info">
+        <div class="opt-time">${fmt.time} <span style="font-size:18px;color:var(--text2)">${fmt.ampm}</span></div>
+        <div class="opt-meta">${mode==='wake'
+          ? `Tidur sekarang → bangun segar`
+          : `Tidur → bangun jam ${fmt.time} ${fmt.ampm}`
+        }</div>
+      </div>
+      <div class="opt-right">
+        <div class="opt-cycles" style="color:${cfg.clr}">${opt.cycles} siklus</div>
+        <div class="opt-badge" style="${badgeStyles[cfg.badge]}">${cfg.hours}</div>
+        ${isBest ? '<div style="font-size:10px;color:var(--purple2);font-weight:800;margin-top:4px;">DISARANKAN</div>':''}
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+
+  // Auto-select best option
+  const bestOpt = options.find(o=>o.cycles===5);
+  if(bestOpt) {
+    const bestFmt = fmtMins(mode==='wake' ? bestOpt.bedMins : bestOpt.wakeMins);
+    const bestCfg = configs.find(c=>c.cycles===5);
+    document.getElementById('alarmBtn').dataset.time =
+      (mode==='wake' ? bestFmt.time : bestFmt.time) + ' ' + bestFmt.ampm;
+  }
+
+  setTimeout(()=>{
+    sec.scrollIntoView({behavior:'smooth',block:'start'});
+  }, 100);
+}
+
+function selectOption(div, fmt, cfg) {
+  document.querySelectorAll('.sleep-option').forEach(d=>{
+    d.style.borderColor='';
+    d.style.background='';
+  });
+  div.style.borderColor = cfg.clr;
+  div.style.background  = cfg.bg;
+  selectedOpt = fmt;
+  document.getElementById('alarmBtn').dataset.time = fmt.time + ' ' + fmt.ampm;
+  showToast(`✅ Dipilih: ${mode==='wake' ? 'Tidur' : 'Bangun'} jam ${fmt.time} ${fmt.ampm}`);
+}
+
+// ─── ALARM ───
+function setAlarm() {
+  const timeStr = document.getElementById('alarmBtn').dataset.time;
+  if(!timeStr){ showToast('Pilih jam dulu!'); return; }
+  showToast(`⏰ Alarm diset: ${timeStr}`);
+  // On mobile try to open clock app
+  setTimeout(()=>{
+    const ua = navigator.userAgent;
+    if(/iPhone|iPad/.test(ua)) window.location.href = 'clock-alarm://';
+    else if(/Android/.test(ua)) window.location.href = 'intent://alarm#Intent;scheme=android-app;end';
+  }, 500);
+}
+
+// ─── HELPERS ───
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function fmtMins(totalMins) {
+  totalMins = ((totalMins % 1440) + 1440) % 1440;
+  const h24 = Math.floor(totalMins / 60);
+  const m   = totalMins % 60;
+  const ap  = h24 < 12 ? 'AM' : 'PM';
+  let h12   = h24 % 12;
+  if(h12===0) h12 = 12;
+  return { time: pad(h12)+':'+pad(m), ampm: ap, h24, mins: m };
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ─── INIT: set AM/PM based on current time ───
+(function(){
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes();
+  // Default wake time: next morning 7am
+  setPreset(7, 0, 'AM');
+})();
+</script>
+</body>
+</html>
